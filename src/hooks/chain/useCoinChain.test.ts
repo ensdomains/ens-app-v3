@@ -19,6 +19,16 @@ describe('getCoinChainQueryFn', () => {
     expect(result).not.toBeNull()
   })
 
+  it('should return Nanexplorer for nano', async () => {
+    const result = await getCoinChainQueryFn({ queryKey: [{ coinName: 'nano' }] } as any)
+    expect(result?.nativeCurrency.symbol).toBe('XNO')
+    expect(result?.blockExplorers.default).toEqual({
+      name: 'Nanexplorer',
+      url: 'https://nanexplorer.com/nano',
+      addressPath: 'accounts',
+    })
+  })
+
   it('should return null for unsupported coin', async () => {
     const result = await getCoinChainQueryFn({ queryKey: [{ coinName: 'unsupported' }] } as any)
     expect(result).toBeNull()

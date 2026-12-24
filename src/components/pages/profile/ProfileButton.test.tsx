@@ -68,7 +68,7 @@ mockUsePrimaryName.mockImplementation(({ address, enabled }) => {
 })
 
 const mockUseCoinChain = mockFunction(useCoinChain)
-mockUseCoinChain.mockImplementation(({ coinName }) => {
+const defaultUseCoinChain = ({ coinName }: { coinName?: string }) => {
   if (coinName !== 'eth') {
     return {
       data: null,
@@ -87,7 +87,8 @@ mockUseCoinChain.mockImplementation(({ coinName }) => {
       },
     },
   }
-})
+}
+mockUseCoinChain.mockImplementation(defaultUseCoinChain as any)
 
 const mockUseChainName = mockFunction(useChainName)
 mockUseChainName.mockReturnValue('mainnet')
@@ -231,6 +232,40 @@ describe('<AddressProfileButton/>', () => {
       })
 
       expect(viewBlockExplorerBtn.length).toBe(1)
+    })
+
+    it('should open the explorer address path for nano', async () => {
+      const nanoAddress = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'
+      mockUseCoinChain.mockImplementation(
+        ({ coinName }) =>
+          ({
+            data:
+              coinName === 'nano'
+                ? {
+                    name: 'Nano',
+                    blockExplorers: {
+                      default: {
+                        name: 'Nanexplorer',
+                        url: 'https://nanexplorer.com/nano',
+                        addressPath: 'accounts',
+                      },
+                    },
+                  }
+                : null,
+          }) as any,
+      )
+      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+      render(<AddressProfileButton iconKey="nano" value={nanoAddress} />)
+      await user.click(screen.getByTestId('address-profile-button-nano'))
+      await user.click(screen.getByText('View on Nanexplorer'))
+
+      expect(openSpy).toHaveBeenCalledWith(
+        `https://nanexplorer.com/nano/accounts/${nanoAddress}`,
+        '_blank',
+        'noopener,noreferrer',
+      )
+      openSpy.mockRestore()
+      mockUseCoinChain.mockImplementation(defaultUseCoinChain as any)
     })
 
     it('should not have view address', async () => {
