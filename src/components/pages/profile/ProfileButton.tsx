@@ -135,6 +135,9 @@ export const AddressProfileButton = ({
   // For ETH addresses, use the current chain's block explorer; for other coins, use coin-specific explorer
   const defaultBlockExplorer =
     iconKey === 'eth' ? currentChainBlockExplorer : data?.blockExplorers?.default
+  // Most explorers serve addresses at `/address/`; an entry can name its own path segment
+  const addressPath =
+    (defaultBlockExplorer as { addressPath?: string } | undefined)?.addressPath ?? 'address'
   const referrer = router.query.referrer as string | undefined
 
   const IconComponent = useMemo(
@@ -162,7 +165,7 @@ export const AddressProfileButton = ({
           label: `View on ${defaultBlockExplorer?.name}`,
           onClick: () =>
             window.open(
-              `${defaultBlockExplorer?.url}/address/${address}`,
+              `${defaultBlockExplorer?.url}/${addressPath}/${address}`,
               '_blank',
               'noopener,noreferrer',
             ),

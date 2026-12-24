@@ -27,6 +27,8 @@ type CoinBlockExplorer = {
       name: string
       url: string
       apiUrl?: string
+      // path segment for address pages when the explorer does not use `/address/`
+      addressPath?: string
     }
   }
 }
